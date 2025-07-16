@@ -20,8 +20,6 @@ export class ResponseTimeInterceptor implements NestInterceptor {
     const className = context.getClass().name;
     const methodName = handler.name;
 
-    this.logger.log(`Started: ${className}.${methodName}, user: ${from?.id}`);
-
     return next.handle().pipe(
       tap(() => {
         const elapsed = Date.now() - now;
