@@ -9,6 +9,7 @@ import { UserService } from '@user/user.service';
 import { ProductService } from '@product/product.service';
 
 import { CreateOrderDto, OrderStatsDto, OrdersWithPagination } from './dto';
+import { OrderNotFoundException } from './exceptions';
 import { OrderEntity } from './order.entity';
 
 @Injectable()
@@ -53,6 +54,24 @@ export class OrderService {
   }
 
   /**
+   * Retrieves an order by its ID
+   * @param id - ID of the order to retrieve
+   * @returns Promise resolving to the order entity
+   * @throws {OrderNotFoundException} When the order does not exist
+   */
+  async getOrderById(id: number): Promise<OrderEntity> {
+    const order = await this.orderRepository.findOne({
+      where: { id },
+    });
+
+    if (!order) {
+      throw new OrderNotFoundException();
+    }
+
+    return order;
+  }
+
+  /**
    * Retrieves paginated orders for a specific user
    * @param userId - ID of the user whose orders to retrieve
    * @param page - Page number for pagination (default: 1)
@@ -66,20 +85,22 @@ export class OrderService {
   ): Promise<OrdersWithPagination> {
     const skip = (page - 1) * limit;
 
-    const [orders, total] = await this.orderRepository.findAndCount({
+    const orders = await this.orderRepository.find({
+      select: {
+        id: true,
+        productName: true,
+        total: true,
+      },
       where: { userId },
       order: { createdAt: 'DESC' },
       skip,
-      take: limit,
+      take: limit + 1,
     });
 
-    const totalPages = Math.ceil(total / limit);
-
     return {
-      orders,
-      total,
+      orders: orders.slice(0, limit),
       page,
-      totalPages,
+      hasMore: orders.length > limit,
     };
   }
 

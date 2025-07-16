@@ -30,8 +30,36 @@ export const PRODUCT_MESSAGE = (
 
     📝 ${product.description}
 
-    💰 Цена: ${product.price} ₽
-
     🔢 Количество: ${quantity} шт.
+    
+    💰 Цена: ${product.price} ₽
+  `;
+};
+
+export const ORDER_HISTORY_MESSAGE = (totalOrders: number, totalSpent: number) => {
+  return dedent`
+    📦 История заказов:
+
+    🔢 Всего заказов: ${totalOrders}
+
+    💰 Всего потрачено: ${totalSpent} ₽
+  `;
+};
+
+export const ORDER_MESSAGE = (order: {
+  productName: string;
+  productContent: string;
+  quantity: number;
+  total: number;
+}) => {
+  return dedent`
+    🛒 Товар "${order.productName}"
+
+    📝 Содержимое:
+    ${order.productContent}
+
+    🔢 Количество: ${order.quantity} шт.
+    
+    💰 Цена: ${order.total} ₽
   `;
 };

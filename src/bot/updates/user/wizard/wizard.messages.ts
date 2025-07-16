@@ -35,3 +35,13 @@ export const ORDER_CREATED_MESSAGE = (
   ${productContent}
   `;
 };
+
+export const COUPON_CODE_INPUT_MESSAGE = 'Введите код купона:';
+export const COUPON_NOT_FOUND_MESSAGE = 'Купон не найден!';
+export const COUPON_ALREADY_USED_MESSAGE = 'Купон уже использован!';
+export const COUPON_LIMIT_EXCEEDED_MESSAGE = 'Купон достиг максимального количества использований!';
+export const COUPON_ACTIVATED_SUCCESS = (amount: number) => {
+  return dedent`
+  🎟 Купон на сумму "${amount}" успешно активирован!
+  `;
+};

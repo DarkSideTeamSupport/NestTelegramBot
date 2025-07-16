@@ -10,12 +10,13 @@ import { ResponseTimeInterceptor } from '@bot/common/interceptors';
 import { PrivateContext } from '@bot/common/interfaces';
 
 import {
-  ADMIN_MENU,
   ADD_CATEGORY_ACTION,
   ADD_PRODUCT_ACTION,
   ADD_SUBSCATEGORY_ACTION,
+  ADMIN_MENU,
   ADMIN_MENU_ACTION,
   CATEGORIES_MENU,
+  CREATE_COUPON_ACTION,
   MANAGE_CATEGORIES_ACTION,
   MANAGE_PRODUCTS_ACTION,
   MANAGE_SUBCATEGORIES_ACTION,
@@ -36,6 +37,7 @@ import {
 } from './admin.messages';
 import {
   CATEGORY_CREATE_WIZARD,
+  COUPON_CREATE_WIZARD,
   PRODUCT_CREATE_WIZARD,
   PRODUCT_UPLOAD_WIZARD,
   SUBCATEGORY_CREATE_WIZARD,
@@ -105,5 +107,10 @@ export class AdminUpdate {
   @Action(UPLOAD_PRODUCTS_ACTION)
   async onUploadProducts(@Ctx() ctx: PrivateContext): Promise<void> {
     await ctx.scene.enter(PRODUCT_UPLOAD_WIZARD);
+  }
+
+  @Action(CREATE_COUPON_ACTION)
+  async onCreateCoupon(@Ctx() ctx: PrivateContext): Promise<void> {
+    await ctx.scene.enter(COUPON_CREATE_WIZARD);
   }
 }

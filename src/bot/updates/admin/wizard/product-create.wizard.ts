@@ -11,11 +11,11 @@ import {
 } from '../admin.messages';
 import {
   CANCEL_KEYBOARD,
-  WIZARD_CANCEL_ACTION,
+  CATEGORY_SELECT_MENU,
   SELECT_CATEGORY_ACTION,
   SELECT_SUBCATEGORY_ACTION,
-  createCategorySelectionKeyboard,
-  createSubcategorySelectionKeyboard,
+  SUBCATEGORY_SELECY_MENU,
+  WIZARD_CANCEL_ACTION,
 } from './wizard.keyboard';
 import {
   NO_CATEGORIES_ALERT,
@@ -50,10 +50,7 @@ export class ProductCreateWizard {
     }
 
     ctx.wizard.next();
-    await ctx.editMessageText(
-      SELECT_MAIN_CATEGORY_MESSAGE,
-      createCategorySelectionKeyboard(categories),
-    );
+    await ctx.editMessageText(SELECT_MAIN_CATEGORY_MESSAGE, CATEGORY_SELECT_MENU(categories));
   }
 
   @Action(new RegExp(`^${SELECT_CATEGORY_ACTION} (\\d+)$`))
@@ -77,10 +74,7 @@ export class ProductCreateWizard {
     ctx.wizard.state['selected_category_id'] = categoryId;
     ctx.wizard.next();
 
-    await ctx.editMessageText(
-      SELECT_SUBCATEGORY_MESSAGE,
-      createSubcategorySelectionKeyboard(subcategories),
-    );
+    await ctx.editMessageText(SELECT_SUBCATEGORY_MESSAGE, SUBCATEGORY_SELECY_MENU(subcategories));
   }
 
   @Action(new RegExp(`^${SELECT_SUBCATEGORY_ACTION} (\\d+)$`))

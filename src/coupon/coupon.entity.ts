@@ -24,9 +24,6 @@ export class CouponEntity {
   @Column({ default: 1 })
   maxUses: number;
 
-  @Column({ default: true })
-  reusable: boolean;
-
   @OneToMany(() => CouponUsageEntity, (usage) => usage.coupon)
   usages: CouponUsageEntity[];
 }

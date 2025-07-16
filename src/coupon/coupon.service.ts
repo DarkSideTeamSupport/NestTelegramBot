@@ -31,7 +31,7 @@ export class CouponService {
    * @throws {CouponAlreadyExistsException} When a coupon with the same code already exists
    */
   async createCoupon(createCouponDto: CreateCouponDto): Promise<CouponEntity> {
-    const { code, amount, maxUses = 1, reusable = false } = createCouponDto;
+    const { code, amount, maxUses = 1 } = createCouponDto;
 
     const existingCoupon = await this.couponRepository.findOne({
       where: { code },
@@ -45,10 +45,22 @@ export class CouponService {
       code,
       amount,
       maxUses,
-      reusable,
     });
 
     return await this.couponRepository.save(coupon, { reload: false });
+  }
+
+  /**
+   * Retrieves a coupon by its code
+   * @param code - The code of the coupon to retrieve
+   * @returns Promise resolving to the coupon entity or null if not found
+   */
+  async findCouponByCode(code: string): Promise<CouponEntity | null> {
+    const coupon = await this.couponRepository.findOne({
+      where: { code },
+    });
+
+    return coupon;
   }
 
   /**
@@ -56,7 +68,7 @@ export class CouponService {
    * @param activateCouponDto - Data transfer object containing activation parameters
    * @returns Promise resolving to the coupon amount that was added to user's balance
    * @throws {CouponNotFoundException} When coupon with specified code does not exist
-   * @throws {CouponAlreadyUsedException} When user has already used a non-reusable coupon
+   * @throws {CouponAlreadyUsedException} When user has already used a coupon
    * @throws {CouponLimitExceededException} When coupon has reached maximum usage limit
    */
   async activateCoupon(activateCouponDto: ActivateCouponDto): Promise<number> {
@@ -71,8 +83,7 @@ export class CouponService {
     }
 
     const userUsages = coupon.usages.filter((usage) => usage.userId === userId);
-
-    if (!coupon.reusable && userUsages.length > 0) {
+    if (userUsages.length > 0) {
       throw new CouponAlreadyUsedException();
     }
 

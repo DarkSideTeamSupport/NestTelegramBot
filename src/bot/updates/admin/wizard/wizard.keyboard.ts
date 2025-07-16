@@ -7,9 +7,7 @@ export const SELECT_SUBCATEGORY_ACTION = 'select_subcategory';
 export const CANCEL_BUTTON = Markup.button.callback('❌ Отмена', WIZARD_CANCEL_ACTION);
 export const CANCEL_KEYBOARD = Markup.inlineKeyboard([[CANCEL_BUTTON]]);
 
-export const createCategorySelectionKeyboard = (
-  categories: Array<{ id: number; name: string }>,
-) => {
+export const CATEGORY_SELECT_MENU = (categories: Array<{ id: number; name: string }>) => {
   const categoryButtons = categories.map((category) => [
     Markup.button.callback(category.name, `${SELECT_CATEGORY_ACTION} ${category.id}`),
   ]);
@@ -17,9 +15,7 @@ export const createCategorySelectionKeyboard = (
   return Markup.inlineKeyboard([...categoryButtons, [CANCEL_BUTTON]]);
 };
 
-export const createSubcategorySelectionKeyboard = (
-  subcategories: Array<{ id: number; name: string }>,
-) => {
+export const SUBCATEGORY_SELECY_MENU = (subcategories: Array<{ id: number; name: string }>) => {
   const subcategoryButtons = subcategories.map((subcategory) => [
     Markup.button.callback(subcategory.name, `${SELECT_SUBCATEGORY_ACTION} ${subcategory.id}`),
   ]);

@@ -4,20 +4,19 @@ export interface CreateOrderDto {
   quantity: number;
 }
 
-export interface OrdersWithPagination {
-  orders: any[];
+interface PaginiationOrder {
+  id: number;
+  productName: string;
   total: number;
+}
+
+export interface OrdersWithPagination {
+  orders: PaginiationOrder[];
   page: number;
-  totalPages: number;
+  hasMore: boolean;
 }
 
 export interface OrderStatsDto {
   totalOrders: number;
   totalSpent: number;
-}
-
-export interface OrdersByDateRangeDto {
-  userId: number;
-  startDate: Date;
-  endDate: Date;
 }

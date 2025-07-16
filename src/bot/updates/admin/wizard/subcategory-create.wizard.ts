@@ -7,9 +7,9 @@ import { CATEGORIES_MENU, SUBCATEGORIES_MENU } from '../admin.keyboard';
 import { CATEGORIES_MENU_MESSAGE, SUBCATEGORIES_MENU_MESSAGE } from '../admin.messages';
 import {
   CANCEL_KEYBOARD,
-  WIZARD_CANCEL_ACTION,
+  CATEGORY_SELECT_MENU,
   SELECT_CATEGORY_ACTION,
-  createCategorySelectionKeyboard,
+  WIZARD_CANCEL_ACTION,
 } from './wizard.keyboard';
 import {
   NO_CATEGORIES_ALERT,
@@ -40,10 +40,7 @@ export class SubcategoryCreateWizard {
     }
 
     ctx.wizard.next();
-    await ctx.editMessageText(
-      SELECT_MAIN_CATEGORY_MESSAGE,
-      createCategorySelectionKeyboard(categories),
-    );
+    await ctx.editMessageText(SELECT_MAIN_CATEGORY_MESSAGE, CATEGORY_SELECT_MENU(categories));
   }
 
   @Action(new RegExp(`^${SELECT_CATEGORY_ACTION} (\\d+)$`))

@@ -30,6 +30,7 @@ import { BotModule } from '@bot/bot.module';
         type: 'postgres',
         synchronize: true,
         autoLoadEntities: true,
+        parseInt8: true,
 
         host: config.get('DB_HOST'),
         port: config.get<number>('DB_PORT'),

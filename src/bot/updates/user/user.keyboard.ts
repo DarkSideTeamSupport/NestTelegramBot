@@ -7,15 +7,18 @@ export const PROFILE_ACTION = 'profile';
 export const DEPOSIT_ACTION = 'deposit';
 export const MAIN_MENU_ACTION = 'main_menu';
 export const ORDER_HISTORY_ACTION = 'order_history';
+export const VIEW_ORDER_ACTION = 'view_order';
 export const SELECT_BUY_CATEGORY_ACTION = 'select_buy_category';
 export const SELECT_BUY_SUBCATEGORY_ACTION = 'select_buy_subcategory';
 export const SELECT_BUY_PRODUCT_ACTION = 'select_buy_product';
 export const BUY_PRODUCT_ACTION = 'buy_product';
+export const ACTIVATE_COUPON_ACTION = 'activate_coupon';
 
 export const MAIN_MENU = (isAdmin: boolean) => {
   return Markup.inlineKeyboard([
     [Markup.button.callback('🛍 Купить', BUY_ACTION)],
     [Markup.button.callback('👤 Профиль', PROFILE_ACTION)],
+    [Markup.button.callback('🎟 Актировать купон', ACTIVATE_COUPON_ACTION)],
     [
       Markup.button.url('📰 Новости', 'https://t.me/111'),
       Markup.button.url('📞 Поддержка', 'https://t.me/111'),
@@ -34,7 +37,7 @@ export const TO_MAIN_MENU = Markup.inlineKeyboard([
 
 export const PROFILE_MENU = Markup.inlineKeyboard([
   [Markup.button.callback('💳 Пополнить', DEPOSIT_ACTION)],
-  [Markup.button.callback('📦 История заказов', ORDER_HISTORY_ACTION)],
+  [Markup.button.callback('📦 История заказов', `${ORDER_HISTORY_ACTION} 1`)],
   [Markup.button.callback('⬅️ Назад', MAIN_MENU_ACTION)],
 ]);
 
@@ -106,3 +109,31 @@ export const BUY_PRODUCT_MENU = (productId: number, subcategoryId: number, page:
     ],
   ]);
 };
+
+export const ORDER_HISTORY_MENU = (
+  orders: { id: number; productName: string; total: number }[],
+  page: number,
+  hasMore: boolean,
+) => {
+  return Markup.inlineKeyboard([
+    ...orders.map((order) => [
+      Markup.button.callback(
+        `${order.productName} - ${order.total} ₽`,
+        `${VIEW_ORDER_ACTION} ${order.id}`,
+      ),
+    ]),
+    [
+      ...(page > 1
+        ? [Markup.button.callback('⏪ Назад', `${ORDER_HISTORY_ACTION} ${page - 1}`)]
+        : []),
+      ...(hasMore
+        ? [Markup.button.callback('⏩ Далее', `${ORDER_HISTORY_ACTION} ${page + 1}`)]
+        : []),
+    ],
+    [Markup.button.callback('⬅️ Назад', PROFILE_ACTION)],
+  ]);
+};
+
+export const ORDER_MENU = Markup.inlineKeyboard([
+  [Markup.button.callback('⬅️ Назад', `${ORDER_HISTORY_ACTION} 1`)],
+]);

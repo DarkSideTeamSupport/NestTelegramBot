@@ -32,3 +32,15 @@ export const PRODUCT_CREATED_SUCCESS = (productName: string) =>
   `Продукт "${productName}" успешно создан!`;
 
 export const PRODUCT_ITEMS_UPLOADED_SUCCESS = 'Позиции товара успешно добавлены!';
+export const COUPON_CODE_INPUT_MESSAGE = 'Введите код купона:';
+export const COUPON_ALREADY_EXISTS_MESSAGE = 'Купон с таким кодом уже существует!';
+export const COUPON_AMOUNT_INPUT_MESSAGE = 'Введите сумму купона:';
+export const COUPON_MAX_USES_INPUT_MESSAGE = 'Введите максимальное количество использований:';
+export const COUPON_CREATED_SUCCESS = (couponCode: string, amount: number, maxUses: number) => {
+  return dedent`
+    Купон "${couponCode}" успешно создан!
+
+    Сумма: ${amount}
+    Максимальное количество использований: ${maxUses}
+  `;
+};
