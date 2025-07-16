@@ -57,6 +57,21 @@ export class ProductService {
   }
 
   /**
+   * Retrieves a category by its ID
+   * @param id - Unique identifier of the category
+   * @returns Promise resolving to the category entity
+   * @throws {CategoryNotFoundException} When no category is found with the specified ID
+   */
+  async getCategoryById(id: number): Promise<CategoryEntity> {
+    const category = await this.categoryRepository.findOne({ where: { id } });
+    if (!category) {
+      throw new CategoryNotFoundException();
+    }
+
+    return category;
+  }
+
+  /**
    * Retrieves all subcategories belonging to a specific category
    * @param categoryId - ID of the parent category
    * @returns Promise resolving to array of subcategory entities with their products

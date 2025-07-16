@@ -8,20 +8,10 @@ import { ProductService } from '@product/product.service';
 import { TelegrafExceptionFilter } from '@bot/common/filters';
 import { ResponseTimeInterceptor } from '@bot/common/interceptors';
 
-import { CATEGORIES_MENU, SUBCATEGORIES_MENU } from '../admin.keyboard';
-import { CATEGORIES_MENU_MESSAGE, SUBCATEGORIES_MENU_MESSAGE } from '../admin.messages';
-import {
-  CANCEL_KEYBOARD,
-  CATEGORY_SELECT_MENU,
-  SELECT_CATEGORY_ACTION,
-  WIZARD_CANCEL_ACTION,
-} from './wizard.keyboard';
-import {
-  NO_CATEGORIES_ALERT,
-  SELECT_MAIN_CATEGORY_MESSAGE,
-  SUBCATEGORY_CREATED_SUCCESS,
-  SUBCATEGORY_NAME_INPUT_MESSAGE,
-} from './wizard.messages';
+import { SUBCATEGORIES_MENU } from '../admin.keyboard';
+import { SUBCATEGORIES_MENU_MESSAGE } from '../admin.messages';
+import * as keyboard from './wizard.keyboard';
+import * as messages from './wizard.messages';
 
 export const SUBCATEGORY_CREATE_WIZARD = 'subcategory_create_wizard';
 
@@ -32,60 +22,48 @@ export class SubcategoryCreateWizard {
   constructor(private readonly productService: ProductService) {}
 
   @WizardStep(1)
-  async onSceneEnter(@Ctx() ctx: WizardContext) {
-    const categories = await this.productService.getAllCategories();
-
-    if (categories.length === 0) {
-      await ctx.scene.leave();
-
-      await ctx.editMessageText(CATEGORIES_MENU_MESSAGE, CATEGORIES_MENU);
-      await ctx.answerCbQuery(NO_CATEGORIES_ALERT, {
-        show_alert: true,
-      });
-
-      return;
-    }
-
-    ctx.wizard.next();
-    await ctx.editMessageText(SELECT_MAIN_CATEGORY_MESSAGE, CATEGORY_SELECT_MENU(categories));
-  }
-
-  @Action(new RegExp(`^${SELECT_CATEGORY_ACTION} (\\d+)$`))
-  @WizardStep(2)
   async onCategorySelect(@Ctx() ctx: WizardContext) {
-    if (!ctx.callbackQuery || !('data' in ctx.callbackQuery)) return;
-
-    const categoryId = parseInt(ctx.callbackQuery.data.split(' ')[1]);
-
-    ctx.wizard.state['source_message_id'] = ctx.callbackQuery.message?.message_id;
-    ctx.wizard.state['selected_category_id'] = categoryId;
+    ctx.wizard.state['source_message_id'] = ctx.callbackQuery!.message!.message_id;
     ctx.wizard.next();
 
-    await ctx.editMessageText(SUBCATEGORY_NAME_INPUT_MESSAGE, CANCEL_KEYBOARD);
+    await ctx.editMessageText(messages.SUBCATEGORY_NAME_INPUT_MESSAGE, keyboard.CANCEL_KEYBOARD);
   }
 
   @On('text')
-  @WizardStep(3)
+  @WizardStep(2)
   async onSubcategoryName(@Ctx() ctx: WizardContext, @Message('text') text: string) {
     await ctx.deleteMessage();
+
+    const categoryId = ctx.wizard.state['categoryId'] as number;
+    const category = await this.productService.getCategoryById(categoryId);
+
     await this.productService.createSubcategory({
       name: text,
-      categoryId: ctx.wizard.state['selected_category_id'] as number,
+      categoryId,
     });
+
+    const subcategories = await this.productService.getSubcategoriesByCategory(categoryId);
 
     await ctx.scene.leave();
     await ctx.telegram.editMessageText(
       ctx.chat!.id,
       ctx.wizard.state['source_message_id'] as number,
       undefined,
-      `${SUBCATEGORY_CREATED_SUCCESS(text)} \n\n ${SUBCATEGORIES_MENU_MESSAGE}`,
-      SUBCATEGORIES_MENU,
+      `${messages.SUBCATEGORY_CREATED_SUCCESS(text)}\n\n${SUBCATEGORIES_MENU_MESSAGE(category.name)}`,
+      SUBCATEGORIES_MENU(subcategories, categoryId),
     );
   }
 
-  @Action(WIZARD_CANCEL_ACTION)
+  @Action(keyboard.WIZARD_CANCEL_ACTION)
   async onCancel(@Ctx() ctx: WizardContext) {
+    const categoryId = ctx.wizard.state['categoryId'] as number;
+    const category = await this.productService.getCategoryById(categoryId);
+    const subcategories = await this.productService.getSubcategoriesByCategory(categoryId);
+
     await ctx.scene.leave();
-    await ctx.editMessageText(SUBCATEGORIES_MENU_MESSAGE, SUBCATEGORIES_MENU);
+    await ctx.editMessageText(
+      SUBCATEGORIES_MENU_MESSAGE(category.name),
+      SUBCATEGORIES_MENU(subcategories, categoryId),
+    );
   }
 }

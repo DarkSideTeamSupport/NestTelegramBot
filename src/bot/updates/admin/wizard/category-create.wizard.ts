@@ -37,19 +37,23 @@ export class CategoryCreateWizard {
       name: text,
     });
 
+    const categories = await this.productService.getAllCategories();
+
     await ctx.scene.leave();
     await ctx.telegram.editMessageText(
       ctx.chat!.id,
       ctx.wizard.state['source_message_id'] as number,
       undefined,
       `${messages.CATEGORY_CREATED_SUCCESS(text)} \n\n ${CATEGORIES_MENU_MESSAGE}`,
-      CATEGORIES_MENU,
+      CATEGORIES_MENU(categories),
     );
   }
 
   @Action(keyboard.WIZARD_CANCEL_ACTION)
   async onCancel(@Ctx() ctx: WizardContext) {
+    const categories = await this.productService.getAllCategories();
+
     await ctx.scene.leave();
-    await ctx.editMessageText(CATEGORIES_MENU_MESSAGE, CATEGORIES_MENU);
+    await ctx.editMessageText(CATEGORIES_MENU_MESSAGE, CATEGORIES_MENU(categories));
   }
 }

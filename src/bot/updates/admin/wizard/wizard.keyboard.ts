@@ -22,3 +22,8 @@ export const SUBCATEGORY_SELECY_MENU = (subcategories: Array<{ id: number; name:
 
   return Markup.inlineKeyboard([...subcategoryButtons, [CANCEL_BUTTON]]);
 };
+
+export const CONRIFM_MENU = Markup.inlineKeyboard([
+  [Markup.button.callback('Да', `Confirm`)],
+  [CANCEL_BUTTON],
+]);

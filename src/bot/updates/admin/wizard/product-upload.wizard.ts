@@ -14,12 +14,8 @@ import { ResponseTimeInterceptor } from '@bot/common/interceptors';
 
 import { ADMIN_MENU, CATEGORIES_MENU } from '../admin.keyboard';
 import { ADMIN_MENU_MESSAGE, CATEGORIES_MENU_MESSAGE } from '../admin.messages';
-import { CANCEL_KEYBOARD, WIZARD_CANCEL_ACTION } from './wizard.keyboard';
-import {
-  PRODUCTS_NOT_FOUND_ERROR,
-  PRODUCT_ITEMS_UPLOADED_SUCCESS,
-  UPLOAD_PRODUCTS_FILE_MESSAGE,
-} from './wizard.messages';
+import * as keyboard from './wizard.keyboard';
+import * as messages from './wizard.messages';
 
 export const PRODUCT_UPLOAD_WIZARD = 'product_upload_wizard';
 
@@ -37,7 +33,7 @@ export class ProductUploadWizard {
     ctx.wizard.state['source_message_id'] = ctx.callbackQuery!.message!.message_id;
     ctx.wizard.next();
 
-    await ctx.editMessageText(UPLOAD_PRODUCTS_FILE_MESSAGE, CANCEL_KEYBOARD);
+    await ctx.editMessageText(messages.UPLOAD_PRODUCTS_FILE_MESSAGE, keyboard.CANCEL_KEYBOARD);
   }
 
   @On('document')
@@ -68,8 +64,8 @@ export class ProductUploadWizard {
           ctx.chat!.id,
           ctx.wizard.state['source_message_id'] as number,
           undefined,
-          PRODUCTS_NOT_FOUND_ERROR,
-          CANCEL_KEYBOARD,
+          messages.PRODUCTS_NOT_FOUND_ERROR,
+          keyboard.CANCEL_KEYBOARD,
         );
         return;
       }
@@ -80,14 +76,14 @@ export class ProductUploadWizard {
       ctx.chat!.id,
       ctx.wizard.state['source_message_id'] as number,
       undefined,
-      `${PRODUCT_ITEMS_UPLOADED_SUCCESS} \n\n ${ADMIN_MENU_MESSAGE}`,
+      `${messages.PRODUCT_ITEMS_UPLOADED_SUCCESS} \n\n ${ADMIN_MENU_MESSAGE}`,
       ADMIN_MENU,
     );
   }
 
-  @Action(WIZARD_CANCEL_ACTION)
+  @Action(keyboard.WIZARD_CANCEL_ACTION)
   async onCancel(@Ctx() ctx: WizardContext) {
     await ctx.scene.leave();
-    await ctx.editMessageText(CATEGORIES_MENU_MESSAGE, CATEGORIES_MENU);
+    // TODO: add back to categories menu
   }
 }

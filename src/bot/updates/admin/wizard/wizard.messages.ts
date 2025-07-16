@@ -1,12 +1,25 @@
 import { dedent } from 'ts-dedent';
 
 export const CATEGORY_NAME_INPUT_MESSAGE = 'Введите название категории:';
-export const SELECT_MAIN_CATEGORY_MESSAGE = 'Выберите основную категорию:';
-export const SELECT_SUBCATEGORY_MESSAGE = 'Выберите подкатегорию:';
 export const SUBCATEGORY_NAME_INPUT_MESSAGE = 'Введите название подкатегории:';
 export const PRODUCT_NAME_INPUT_MESSAGE = 'Введите название продукта:';
 export const PRODUCT_DESCRIPTION_INPUT_MESSAGE = 'Введите описание продукта:';
 export const PRODUCT_PRICE_INPUT_MESSAGE = 'Введите цену продукта:';
+
+export const CATEGORY_DELETE_MESSAGE = dedent`
+  Вы уверены, что хотите удалить категорию?
+  Все подкатегории и продукты, связанные с этой категорией, также будут удалены.
+`;
+
+export const SUBCATEGORY_DELETE_MESSAGE = dedent`
+  Вы уверены, что хотите удалить подкатегорию?
+  Все продукты, связанные с этой подкатегорией, также будут удалены.
+`;
+
+export const PRODUCT_DELETE_MESSAGE = dedent`
+  Вы уверены, что хотите удалить продукт?
+  Все позиции товара, связанные с этим продуктом, также будут удалены.
+`;
 
 export const UPLOAD_PRODUCTS_FILE_MESSAGE = dedent`
   Пришлите файл с позициями товара
