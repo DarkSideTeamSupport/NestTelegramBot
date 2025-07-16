@@ -1,4 +1,4 @@
-import { Logger } from '@nestjs/common';
+import { Logger, UseFilters, UseInterceptors } from '@nestjs/common';
 
 import { Action, Ctx, Message, On, Wizard, WizardStep } from 'nestjs-telegraf';
 import { WizardContext } from 'telegraf/typings/scenes';
@@ -10,27 +10,19 @@ import { ProductService } from '@product/product.service';
 
 import { OrderService } from '@order/order.service';
 
+import { TelegrafExceptionFilter } from '@bot/common/filters';
+import { ResponseTimeInterceptor } from '@bot/common/interceptors';
+
 import { BUY_PRODUCT_MENU } from '../user.keyboard';
 import { PRODUCT_MESSAGE } from '../user.messages';
-import {
-  CANCEL_KEYBOARD,
-  CONFIRM_KEYBOARD,
-  TO_MAIN_MENU,
-  TO_PROFILE_MENU,
-  WIZARD_CANCEL_ACTION,
-  WIZARD_CONFIRM_ACTION,
-} from './wizard.keyboard';
-import {
-  CONFIRM_PRODUCT_ORDER_MESSAGE,
-  ENTER_PRODUCT_QUANTITY_MESSAGE,
-  INSUFFICIENT_BALANCE_MESSAGE,
-  INSUFFICIENT_STOCK_MESSAGE,
-  ORDER_CREATED_MESSAGE,
-} from './wizard.messages';
+import * as keyboard from './wizard.keyboard';
+import * as messages from './wizard.messages';
 
 export const PRODUCT_ORDER_WIZARD = 'product_order_wizard';
 
 @Wizard(PRODUCT_ORDER_WIZARD)
+@UseFilters(TelegrafExceptionFilter)
+@UseInterceptors(ResponseTimeInterceptor)
 export class ProductOrderWizard {
   private readonly logger = new Logger(ProductOrderWizard.name);
 
@@ -44,7 +36,7 @@ export class ProductOrderWizard {
     ctx.wizard.state['source_message_id'] = ctx.callbackQuery!.message!.message_id;
     ctx.wizard.next();
 
-    await ctx.editMessageText(ENTER_PRODUCT_QUANTITY_MESSAGE, CANCEL_KEYBOARD);
+    await ctx.editMessageText(messages.ENTER_PRODUCT_QUANTITY_MESSAGE, keyboard.CANCEL_KEYBOARD);
   }
 
   @On('text')
@@ -69,12 +61,12 @@ export class ProductOrderWizard {
       ctx.chat!.id,
       sourceMessageId,
       undefined,
-      CONFIRM_PRODUCT_ORDER_MESSAGE(product.name, quantity, product.price),
-      CONFIRM_KEYBOARD,
+      messages.CONFIRM_PRODUCT_ORDER_MESSAGE(product.name, quantity, product.price),
+      keyboard.CONFIRM_KEYBOARD,
     );
   }
 
-  @Action(WIZARD_CONFIRM_ACTION)
+  @Action(keyboard.WIZARD_CONFIRM_ACTION)
   @WizardStep(3)
   async onProductPrice(@Ctx() ctx: WizardContext) {
     const quantity = ctx.wizard.state['quantity'] as number;
@@ -92,8 +84,8 @@ export class ProductOrderWizard {
       await ctx.telegram.deleteMessage(ctx.chat!.id, sourceMessageId);
       await ctx.telegram.sendMessage(
         ctx.chat!.id,
-        ORDER_CREATED_MESSAGE(order.productName, order.total, order.productContent),
-        TO_MAIN_MENU,
+        messages.ORDER_CREATED_MESSAGE(order.productName, order.total, order.productContent),
+        keyboard.TO_MAIN_MENU,
       );
     } catch (error) {
       if (error instanceof InsufficientBalanceException) {
@@ -102,8 +94,8 @@ export class ProductOrderWizard {
           ctx.chat!.id,
           sourceMessageId,
           undefined,
-          INSUFFICIENT_BALANCE_MESSAGE,
-          TO_PROFILE_MENU,
+          messages.INSUFFICIENT_BALANCE_MESSAGE,
+          keyboard.TO_PROFILE_MENU,
         );
 
         return;
@@ -118,8 +110,8 @@ export class ProductOrderWizard {
           ctx.chat!.id,
           sourceMessageId,
           undefined,
-          `${INSUFFICIENT_STOCK_MESSAGE(availableItemsCount)}\n\n${ENTER_PRODUCT_QUANTITY_MESSAGE}`,
-          CANCEL_KEYBOARD,
+          `${messages.INSUFFICIENT_STOCK_MESSAGE(availableItemsCount)}\n\n${messages.ENTER_PRODUCT_QUANTITY_MESSAGE}`,
+          keyboard.CANCEL_KEYBOARD,
         );
 
         return;
@@ -129,7 +121,7 @@ export class ProductOrderWizard {
     }
   }
 
-  @Action(WIZARD_CANCEL_ACTION)
+  @Action(keyboard.WIZARD_CANCEL_ACTION)
   async onCancel(@Ctx() ctx: WizardContext) {
     const productId = ctx.wizard.state['productId'] as number;
 

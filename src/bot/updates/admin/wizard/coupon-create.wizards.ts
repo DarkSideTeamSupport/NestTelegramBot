@@ -1,22 +1,23 @@
+import { UseFilters, UseInterceptors } from '@nestjs/common';
+
 import { Action, Ctx, Message, On, Wizard, WizardStep } from 'nestjs-telegraf';
 import { WizardContext } from 'telegraf/typings/scenes';
 
 import { CouponService } from '@coupon/coupon.service';
 
+import { TelegrafExceptionFilter } from '@bot/common/filters';
+import { ResponseTimeInterceptor } from '@bot/common/interceptors';
+
 import { ADMIN_MENU } from '../admin.keyboard';
 import { ADMIN_MENU_MESSAGE } from '../admin.messages';
-import { CANCEL_KEYBOARD, WIZARD_CANCEL_ACTION } from './wizard.keyboard';
-import {
-  COUPON_ALREADY_EXISTS_MESSAGE,
-  COUPON_AMOUNT_INPUT_MESSAGE,
-  COUPON_CODE_INPUT_MESSAGE,
-  COUPON_CREATED_SUCCESS,
-  COUPON_MAX_USES_INPUT_MESSAGE,
-} from './wizard.messages';
+import * as keyboard from './wizard.keyboard';
+import * as messages from './wizard.messages';
 
 export const COUPON_CREATE_WIZARD = 'coupon_create_wizard';
 
 @Wizard(COUPON_CREATE_WIZARD)
+@UseFilters(TelegrafExceptionFilter)
+@UseInterceptors(ResponseTimeInterceptor)
 export class CouponCreateWizard {
   constructor(private readonly couponService: CouponService) {}
 
@@ -25,7 +26,7 @@ export class CouponCreateWizard {
     ctx.wizard.state['source_message_id'] = ctx.callbackQuery!.message!.message_id;
     ctx.wizard.next();
 
-    await ctx.editMessageText(COUPON_CODE_INPUT_MESSAGE, CANCEL_KEYBOARD);
+    await ctx.editMessageText(messages.COUPON_CODE_INPUT_MESSAGE, keyboard.CANCEL_KEYBOARD);
   }
   @On('text')
   @WizardStep(2)
@@ -39,8 +40,8 @@ export class CouponCreateWizard {
         ctx.chat!.id,
         ctx.wizard.state['source_message_id'] as number,
         undefined,
-        `${COUPON_ALREADY_EXISTS_MESSAGE} \n\n ${COUPON_CODE_INPUT_MESSAGE}`,
-        CANCEL_KEYBOARD,
+        `${messages.COUPON_ALREADY_EXISTS_MESSAGE} \n\n ${messages.COUPON_CODE_INPUT_MESSAGE}`,
+        keyboard.CANCEL_KEYBOARD,
       );
       return;
     }
@@ -52,8 +53,8 @@ export class CouponCreateWizard {
       ctx.chat!.id,
       ctx.wizard.state['source_message_id'] as number,
       undefined,
-      COUPON_AMOUNT_INPUT_MESSAGE,
-      CANCEL_KEYBOARD,
+      messages.COUPON_AMOUNT_INPUT_MESSAGE,
+      keyboard.CANCEL_KEYBOARD,
     );
   }
 
@@ -74,8 +75,8 @@ export class CouponCreateWizard {
       ctx.chat!.id,
       ctx.wizard.state['source_message_id'] as number,
       undefined,
-      COUPON_MAX_USES_INPUT_MESSAGE,
-      CANCEL_KEYBOARD,
+      messages.COUPON_MAX_USES_INPUT_MESSAGE,
+      keyboard.CANCEL_KEYBOARD,
     );
   }
 
@@ -105,12 +106,12 @@ export class CouponCreateWizard {
       ctx.chat!.id,
       sourceMessageId,
       undefined,
-      `${COUPON_CREATED_SUCCESS(couponCode, couponAmount, couponMaxUses)}\n\n${ADMIN_MENU_MESSAGE}`,
+      `${messages.COUPON_CREATED_SUCCESS(couponCode, couponAmount, couponMaxUses)}\n\n${ADMIN_MENU_MESSAGE}`,
       ADMIN_MENU,
     );
   }
 
-  @Action(WIZARD_CANCEL_ACTION)
+  @Action(keyboard.WIZARD_CANCEL_ACTION)
   async onCancel(@Ctx() ctx: WizardContext) {
     await ctx.scene.leave();
     await ctx.editMessageText(ADMIN_MENU_MESSAGE, ADMIN_MENU);

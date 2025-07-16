@@ -1,7 +1,12 @@
+import { UseFilters, UseInterceptors } from '@nestjs/common';
+
 import { Action, Ctx, Message, On, Wizard, WizardStep } from 'nestjs-telegraf';
 import { WizardContext } from 'telegraf/typings/scenes';
 
 import { ProductService } from '@product/product.service';
+
+import { TelegrafExceptionFilter } from '@bot/common/filters';
+import { ResponseTimeInterceptor } from '@bot/common/interceptors';
 
 import { CATEGORIES_MENU, SUBCATEGORIES_MENU } from '../admin.keyboard';
 import { CATEGORIES_MENU_MESSAGE, SUBCATEGORIES_MENU_MESSAGE } from '../admin.messages';
@@ -21,6 +26,8 @@ import {
 export const SUBCATEGORY_CREATE_WIZARD = 'subcategory_create_wizard';
 
 @Wizard(SUBCATEGORY_CREATE_WIZARD)
+@UseFilters(TelegrafExceptionFilter)
+@UseInterceptors(ResponseTimeInterceptor)
 export class SubcategoryCreateWizard {
   constructor(private readonly productService: ProductService) {}
 

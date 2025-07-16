@@ -1,4 +1,5 @@
 import { HttpService } from '@nestjs/axios';
+import { UseFilters, UseInterceptors } from '@nestjs/common';
 
 import { Action, Ctx, Message, On, Wizard, WizardStep } from 'nestjs-telegraf';
 import { firstValueFrom } from 'rxjs';
@@ -7,6 +8,9 @@ import { WizardContext } from 'telegraf/typings/scenes';
 
 import { ProductNotFoundException } from '@product/exceptions';
 import { ProductService } from '@product/product.service';
+
+import { TelegrafExceptionFilter } from '@bot/common/filters';
+import { ResponseTimeInterceptor } from '@bot/common/interceptors';
 
 import { ADMIN_MENU, CATEGORIES_MENU } from '../admin.keyboard';
 import { ADMIN_MENU_MESSAGE, CATEGORIES_MENU_MESSAGE } from '../admin.messages';
@@ -20,6 +24,8 @@ import {
 export const PRODUCT_UPLOAD_WIZARD = 'product_upload_wizard';
 
 @Wizard(PRODUCT_UPLOAD_WIZARD)
+@UseFilters(TelegrafExceptionFilter)
+@UseInterceptors(ResponseTimeInterceptor)
 export class ProductUploadWizard {
   constructor(
     private readonly productService: ProductService,

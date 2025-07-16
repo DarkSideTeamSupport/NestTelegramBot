@@ -1,4 +1,4 @@
-import { Logger } from '@nestjs/common';
+import { Logger, UseFilters, UseInterceptors } from '@nestjs/common';
 
 import { Ctx, Message, On, Wizard, WizardStep } from 'nestjs-telegraf';
 import { WizardContext } from 'telegraf/typings/scenes';
@@ -10,18 +10,17 @@ import {
   CouponNotFoundException,
 } from '@coupon/exceptions';
 
-import { CANCEL_KEYBOARD, TO_MAIN_MENU } from './wizard.keyboard';
-import {
-  COUPON_ACTIVATED_SUCCESS,
-  COUPON_ALREADY_USED_MESSAGE,
-  COUPON_CODE_INPUT_MESSAGE,
-  COUPON_LIMIT_EXCEEDED_MESSAGE,
-  COUPON_NOT_FOUND_MESSAGE,
-} from './wizard.messages';
+import { TelegrafExceptionFilter } from '@bot/common/filters';
+import { ResponseTimeInterceptor } from '@bot/common/interceptors';
+
+import * as keyboard from './wizard.keyboard';
+import * as messages from './wizard.messages';
 
 export const COUPON_ACTIVATE_WIZARD = 'coupon_activate_wizard';
 
 @Wizard(COUPON_ACTIVATE_WIZARD)
+@UseFilters(TelegrafExceptionFilter)
+@UseInterceptors(ResponseTimeInterceptor)
 export class CouponActivateWizard {
   private readonly logger = new Logger(CouponActivateWizard.name);
 
@@ -32,7 +31,7 @@ export class CouponActivateWizard {
     ctx.wizard.state['source_message_id'] = ctx.callbackQuery!.message!.message_id;
     ctx.wizard.next();
 
-    await ctx.editMessageText(COUPON_CODE_INPUT_MESSAGE, CANCEL_KEYBOARD);
+    await ctx.editMessageText(messages.COUPON_CODE_INPUT_MESSAGE, keyboard.CANCEL_KEYBOARD);
   }
 
   @On('text')
@@ -51,8 +50,8 @@ export class CouponActivateWizard {
         ctx.chat!.id,
         ctx.wizard.state['source_message_id'] as number,
         undefined,
-        COUPON_ACTIVATED_SUCCESS(amount),
-        TO_MAIN_MENU,
+        messages.COUPON_ACTIVATED_SUCCESS(amount),
+        keyboard.TO_MAIN_MENU,
       );
     } catch (error) {
       if (error instanceof CouponNotFoundException) {
@@ -61,8 +60,8 @@ export class CouponActivateWizard {
           ctx.chat!.id,
           ctx.wizard.state['source_message_id'] as number,
           undefined,
-          COUPON_NOT_FOUND_MESSAGE,
-          TO_MAIN_MENU,
+          messages.COUPON_NOT_FOUND_MESSAGE,
+          keyboard.TO_MAIN_MENU,
         );
         return;
       }
@@ -73,8 +72,8 @@ export class CouponActivateWizard {
           ctx.chat!.id,
           ctx.wizard.state['source_message_id'] as number,
           undefined,
-          COUPON_ALREADY_USED_MESSAGE,
-          TO_MAIN_MENU,
+          messages.COUPON_ALREADY_USED_MESSAGE,
+          keyboard.TO_MAIN_MENU,
         );
         return;
       }
@@ -85,8 +84,8 @@ export class CouponActivateWizard {
           ctx.chat!.id,
           ctx.wizard.state['source_message_id'] as number,
           undefined,
-          COUPON_LIMIT_EXCEEDED_MESSAGE,
-          TO_MAIN_MENU,
+          messages.COUPON_LIMIT_EXCEEDED_MESSAGE,
+          keyboard.TO_MAIN_MENU,
         );
 
         return;

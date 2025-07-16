@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { DataSource, In, Repository } from 'typeorm';
+import { Transactional } from 'typeorm-transactional';
 
 import {
   AddProductItemsDto,
@@ -22,7 +23,6 @@ import {
   ProductItemEntity,
   SubcategoryEntity,
 } from './product.entity';
-import { Transactional } from 'typeorm-transactional';
 
 @Injectable()
 export class ProductService {
