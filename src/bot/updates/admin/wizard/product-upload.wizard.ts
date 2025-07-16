@@ -12,8 +12,8 @@ import { ProductService } from '@product/product.service';
 import { TelegrafExceptionFilter } from '@bot/common/filters';
 import { ResponseTimeInterceptor } from '@bot/common/interceptors';
 
-import { ADMIN_MENU, CATEGORIES_MENU } from '../admin.keyboard';
-import { ADMIN_MENU_MESSAGE, CATEGORIES_MENU_MESSAGE } from '../admin.messages';
+import { ADMIN_MENU } from '../admin.keyboard';
+import { ADMIN_MENU_MESSAGE } from '../admin.messages';
 import * as keyboard from './wizard.keyboard';
 import * as messages from './wizard.messages';
 
@@ -84,6 +84,6 @@ export class ProductUploadWizard {
   @Action(keyboard.WIZARD_CANCEL_ACTION)
   async onCancel(@Ctx() ctx: WizardContext) {
     await ctx.scene.leave();
-    // TODO: add back to categories menu
+    await ctx.editMessageText(ADMIN_MENU_MESSAGE, ADMIN_MENU);
   }
 }

@@ -29,6 +29,8 @@ export const PRODUCT_MENU_MESSAGE = (
   quantity: number,
 ) => {
   return dedent`
+  🔢 ID: ${product.id}
+  
   🛍 ${product.name}
 
   📝 ${product.description}

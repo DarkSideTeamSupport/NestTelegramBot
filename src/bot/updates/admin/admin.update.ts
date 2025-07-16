@@ -17,6 +17,7 @@ import {
   CATEGORY_CREATE_WIZARD,
   CATEGORY_DELETE_WIZARD,
   PRODUCT_CREATE_WIZARD,
+  PRODUCT_UPLOAD_WIZARD,
   SUBCATEGORY_CREATE_WIZARD,
   SUBCATEGORY_DELETE_WIZARD,
 } from './wizard';
@@ -170,5 +171,10 @@ export class AdminUpdate {
     const productId = parseInt(args[0]);
 
     await ctx.scene.enter(PRODUCT_DELETE_WIZARD, { productId });
+  }
+
+  @Action(keyboard.UPLOAD_PRODUCTS_ACTION)
+  async onUploadProducts(@Ctx() ctx: PrivateContext): Promise<void> {
+    await ctx.scene.enter(PRODUCT_UPLOAD_WIZARD);
   }
 }
