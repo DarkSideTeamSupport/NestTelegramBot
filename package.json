@@ -68,7 +68,9 @@
     "@product/*": "dist/src/product/*",
     "@order/*": "dist/src/order/*",
     "@coupon/*": "dist/src/coupon/*",
-    "@deposit/*": "dist/src/deposit/*"
+    "@deposit/*": "dist/src/deposit/*",
+    "@payment/*": "dist/src/payment/*",
+    "@lib/*": "dist/src/lib/*"
   },
   "lint-staged": {
     "*.{js,ts,tsx}": [

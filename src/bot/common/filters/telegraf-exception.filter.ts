@@ -13,6 +13,6 @@ export class TelegrafExceptionFilter implements ExceptionFilter {
     const ctx = telegrafHost.getContext<Context>();
 
     this.logger.error(exception);
-    await ctx.replyWithHTML('Unhandled error');
+    await ctx.replyWithHTML('Неизвестная ошибка, обратитесь в поддержку');
   }
 }

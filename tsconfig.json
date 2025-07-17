@@ -23,7 +23,9 @@
       "@product/*": ["src/product/*"],
       "@order/*": ["src/order/*"],
       "@coupon/*": ["src/coupon/*"],
-      "@deposit/*": ["src/deposit/*"]
+      "@deposit/*": ["src/deposit/*"],
+      "@payment/*": ["src/payment/*"],
+      "@lib/*": ["src/lib/*"]
     }
   }
 }

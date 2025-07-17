@@ -10,43 +10,9 @@ import { TelegrafExceptionFilter } from '@bot/common/filters';
 import { ResponseTimeInterceptor } from '@bot/common/interceptors';
 import { PrivateContext } from '@bot/common/interfaces';
 
-import {
-  ACTIVATE_COUPON_ACTION,
-  BUY_ACTION,
-  BUY_CATEGORY_SELECT_MENU,
-  BUY_PRODUCT_ACTION,
-  BUY_PRODUCT_MENU,
-  BUY_PRODUCT_SELECT_MENU,
-  BUY_SUBCATEGORY_SELECT_MENU,
-  MAIN_MENU,
-  MAIN_MENU_ACTION,
-  ORDER_HISTORY_ACTION,
-  ORDER_HISTORY_MENU,
-  ORDER_MENU,
-  PROFILE_ACTION,
-  PROFILE_MENU,
-  SELECT_BUY_CATEGORY_ACTION,
-  SELECT_BUY_PRODUCT_ACTION,
-  SELECT_BUY_SUBCATEGORY_ACTION,
-  TO_BUY_MENU,
-  TO_MAIN_MENU,
-  VIEW_ORDER_ACTION,
-} from './user.keyboard';
-import {
-  MAIN_MENU_MESSAGE,
-  NO_CATEGORIES_ALERT,
-  NO_PRODUCTS_ALERT,
-  NO_SUBCATEGORIES_ALERT,
-  ORDER_HISTORY_MESSAGE,
-  ORDER_MESSAGE,
-  PRODUCT_MESSAGE,
-  PROFILE_MESSAGE,
-  SELECT_CATEGORY_MESSAGE,
-  SELECT_PRODUCT_MESSAGE,
-  SELECT_SUBCATEGORY_MESSAGE,
-} from './user.messages';
-import { COUPON_ACTIVATE_WIZARD } from './wizard';
-import { PRODUCT_ORDER_WIZARD } from './wizard/product-order.wizard';
+import * as keyboard from './user.keyboard';
+import * as message from './user.messages';
+import { COUPON_ACTIVATE_WIZARD, DEPOSIT_WIZARD, PRODUCT_ORDER_WIZARD } from './wizard';
 
 @Update()
 @UseFilters(TelegrafExceptionFilter)
@@ -59,35 +25,38 @@ export class UserUpdate {
 
   @Start()
   async onStart(@Ctx() ctx: PrivateContext): Promise<void> {
-    await ctx.reply(MAIN_MENU_MESSAGE, MAIN_MENU(ctx.user.isAdmin));
+    await ctx.reply(message.MAIN_MENU_MESSAGE, keyboard.MAIN_MENU(ctx.user.isAdmin));
   }
 
-  @Action(MAIN_MENU_ACTION)
+  @Action(keyboard.MAIN_MENU_ACTION)
   async onMainMenu(@Ctx() ctx: PrivateContext): Promise<void> {
-    await ctx.editMessageText(MAIN_MENU_MESSAGE, MAIN_MENU(ctx.user.isAdmin));
+    await ctx.editMessageText(message.MAIN_MENU_MESSAGE, keyboard.MAIN_MENU(ctx.user.isAdmin));
   }
 
-  @Action(PROFILE_ACTION)
+  @Action(keyboard.PROFILE_ACTION)
   async onProfile(@Ctx() ctx: PrivateContext): Promise<void> {
     await ctx.editMessageText(
-      PROFILE_MESSAGE(ctx.from.id, ctx.user.balance, ctx.user.createdDate),
-      PROFILE_MENU,
+      message.PROFILE_MESSAGE(ctx.from.id, ctx.user.balance, ctx.user.createdDate),
+      keyboard.PROFILE_MENU,
     );
   }
 
-  @Action(BUY_ACTION)
+  @Action(keyboard.BUY_ACTION)
   async onBuy(@Ctx() ctx: PrivateContext): Promise<void> {
     const categories = await this.productService.getAllCategories();
 
     if (categories.length === 0) {
-      await ctx.editMessageText(NO_CATEGORIES_ALERT, TO_MAIN_MENU);
+      await ctx.editMessageText(message.NO_CATEGORIES_ALERT, keyboard.TO_MAIN_MENU);
       return;
     }
 
-    await ctx.editMessageText(SELECT_CATEGORY_MESSAGE, BUY_CATEGORY_SELECT_MENU(categories));
+    await ctx.editMessageText(
+      message.SELECT_CATEGORY_MESSAGE,
+      keyboard.BUY_CATEGORY_SELECT_MENU(categories),
+    );
   }
 
-  @Action(new RegExp(`^${SELECT_BUY_CATEGORY_ACTION} (\\d+)$`))
+  @Action(new RegExp(`^${keyboard.SELECT_BUY_CATEGORY_ACTION} (\\d+)$`))
   async onSelectBuyCategory(@Ctx() ctx: PrivateContext) {
     if (!ctx.callbackQuery || !('data' in ctx.callbackQuery)) return;
 
@@ -97,17 +66,17 @@ export class UserUpdate {
     const subcategories = await this.productService.getSubcategoriesByCategory(categoryId);
 
     if (subcategories.length === 0) {
-      await ctx.editMessageText(NO_SUBCATEGORIES_ALERT, TO_MAIN_MENU);
+      await ctx.editMessageText(message.NO_SUBCATEGORIES_ALERT, keyboard.TO_MAIN_MENU);
       return;
     }
 
     await ctx.editMessageText(
-      SELECT_SUBCATEGORY_MESSAGE,
-      BUY_SUBCATEGORY_SELECT_MENU(subcategories, 1),
+      message.SELECT_SUBCATEGORY_MESSAGE,
+      keyboard.BUY_SUBCATEGORY_SELECT_MENU(subcategories, 1),
     );
   }
 
-  @Action(new RegExp(`^${SELECT_BUY_SUBCATEGORY_ACTION} (\\d+) (\\d+)$`))
+  @Action(new RegExp(`^${keyboard.SELECT_BUY_SUBCATEGORY_ACTION} (\\d+) (\\d+)$`))
   async onSelectBuySubcategory(@Ctx() ctx: PrivateContext) {
     if (!ctx.callbackQuery || !('data' in ctx.callbackQuery)) return;
 
@@ -122,13 +91,13 @@ export class UserUpdate {
     );
 
     if (productsPagination.products.length === 0) {
-      await ctx.editMessageText(NO_PRODUCTS_ALERT, TO_BUY_MENU);
+      await ctx.editMessageText(message.NO_PRODUCTS_ALERT, keyboard.TO_BUY_MENU);
       return;
     }
 
     await ctx.editMessageText(
-      SELECT_PRODUCT_MESSAGE,
-      BUY_PRODUCT_SELECT_MENU(
+      message.SELECT_PRODUCT_MESSAGE,
+      keyboard.BUY_PRODUCT_SELECT_MENU(
         productsPagination.products,
         subcategory.categoryId,
         subcategory.id,
@@ -138,7 +107,7 @@ export class UserUpdate {
     );
   }
 
-  @Action(new RegExp(`^${SELECT_BUY_PRODUCT_ACTION} (\\d+)$`))
+  @Action(new RegExp(`^${keyboard.SELECT_BUY_PRODUCT_ACTION} (\\d+)$`))
   async onSelectBuyProduct(@Ctx() ctx: PrivateContext) {
     if (!ctx.callbackQuery || !('data' in ctx.callbackQuery)) return;
 
@@ -149,12 +118,12 @@ export class UserUpdate {
     const availableItemsCount = await this.productService.getAvailableItemsCount(productId);
 
     await ctx.editMessageText(
-      PRODUCT_MESSAGE(product, availableItemsCount),
-      BUY_PRODUCT_MENU(productId, product.subcategoryId, 1),
+      message.PRODUCT_MESSAGE(product, availableItemsCount),
+      keyboard.BUY_PRODUCT_MENU(productId, product.subcategoryId, 1),
     );
   }
 
-  @Action(new RegExp(`^${BUY_PRODUCT_ACTION} (\\d+)$`))
+  @Action(new RegExp(`^${keyboard.BUY_PRODUCT_ACTION} (\\d+)$`))
   async onBuyProduct(@Ctx() ctx: PrivateContext) {
     if (!ctx.callbackQuery || !('data' in ctx.callbackQuery)) return;
 
@@ -166,12 +135,12 @@ export class UserUpdate {
     });
   }
 
-  @Action(ACTIVATE_COUPON_ACTION)
+  @Action(keyboard.ACTIVATE_COUPON_ACTION)
   async onActivateCoupon(@Ctx() ctx: PrivateContext) {
     await ctx.scene.enter(COUPON_ACTIVATE_WIZARD);
   }
 
-  @Action(new RegExp(`^${ORDER_HISTORY_ACTION} (\\d+)$`))
+  @Action(new RegExp(`^${keyboard.ORDER_HISTORY_ACTION} (\\d+)$`))
   async onOrderHistory(@Ctx() ctx: PrivateContext) {
     if (!ctx.callbackQuery || !('data' in ctx.callbackQuery)) return;
 
@@ -182,12 +151,12 @@ export class UserUpdate {
     const orderStats = await this.orderService.getUserOrderStats(ctx.from.id);
 
     await ctx.editMessageText(
-      ORDER_HISTORY_MESSAGE(orderStats.totalOrders, orderStats.totalSpent),
-      ORDER_HISTORY_MENU(orders.orders, page, orders.hasMore),
+      message.ORDER_HISTORY_MESSAGE(orderStats.totalOrders, orderStats.totalSpent),
+      keyboard.ORDER_HISTORY_MENU(orders.orders, page, orders.hasMore),
     );
   }
 
-  @Action(new RegExp(`^${VIEW_ORDER_ACTION} (\\d+)$`))
+  @Action(new RegExp(`^${keyboard.VIEW_ORDER_ACTION} (\\d+)$`))
   async onViewOrder(@Ctx() ctx: PrivateContext) {
     if (!ctx.callbackQuery || !('data' in ctx.callbackQuery)) return;
 
@@ -195,6 +164,11 @@ export class UserUpdate {
     const orderId = parseInt(args[0]);
 
     const order = await this.orderService.getOrderById(orderId);
-    await ctx.editMessageText(ORDER_MESSAGE(order), ORDER_MENU);
+    await ctx.editMessageText(message.ORDER_MESSAGE(order), keyboard.ORDER_MENU);
+  }
+
+  @Action(keyboard.DEPOSIT_ACTION)
+  async onDeposit(@Ctx() ctx: PrivateContext) {
+    await ctx.scene.enter(DEPOSIT_WIZARD);
   }
 }

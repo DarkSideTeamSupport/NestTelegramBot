@@ -4,11 +4,7 @@ import { Ctx, Message, On, Wizard, WizardStep } from 'nestjs-telegraf';
 import { WizardContext } from 'telegraf/typings/scenes';
 
 import { CouponService } from '@coupon/coupon.service';
-import {
-  CouponAlreadyUsedException,
-  CouponLimitExceededException,
-  CouponNotFoundException,
-} from '@coupon/exceptions';
+import * as couponExceptions from '@coupon/exceptions';
 
 import { TelegrafExceptionFilter } from '@bot/common/filters';
 import { ResponseTimeInterceptor } from '@bot/common/interceptors';
@@ -54,7 +50,7 @@ export class CouponActivateWizard {
         keyboard.TO_MAIN_MENU,
       );
     } catch (error) {
-      if (error instanceof CouponNotFoundException) {
+      if (error instanceof couponExceptions.CouponNotFoundException) {
         await ctx.scene.leave();
         await ctx.telegram.editMessageText(
           ctx.chat!.id,
@@ -66,7 +62,7 @@ export class CouponActivateWizard {
         return;
       }
 
-      if (error instanceof CouponAlreadyUsedException) {
+      if (error instanceof couponExceptions.CouponAlreadyUsedException) {
         await ctx.scene.leave();
         await ctx.telegram.editMessageText(
           ctx.chat!.id,
@@ -78,7 +74,7 @@ export class CouponActivateWizard {
         return;
       }
 
-      if (error instanceof CouponLimitExceededException) {
+      if (error instanceof couponExceptions.CouponLimitExceededException) {
         await ctx.scene.leave();
         await ctx.telegram.editMessageText(
           ctx.chat!.id,

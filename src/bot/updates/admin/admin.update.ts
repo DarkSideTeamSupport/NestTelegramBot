@@ -17,11 +17,11 @@ import {
   CATEGORY_CREATE_WIZARD,
   CATEGORY_DELETE_WIZARD,
   PRODUCT_CREATE_WIZARD,
+  PRODUCT_DELETE_WIZARD,
   PRODUCT_UPLOAD_WIZARD,
   SUBCATEGORY_CREATE_WIZARD,
   SUBCATEGORY_DELETE_WIZARD,
 } from './wizard';
-import { PRODUCT_DELETE_WIZARD } from './wizard/product-delete.wizard';
 
 @Update()
 @UseFilters(TelegrafExceptionFilter)

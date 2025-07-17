@@ -4,5 +4,12 @@ export interface CreateDepositDto {
   userId: number;
   amount: number;
   method: DepositMethod;
-  details?: string;
+}
+
+export interface CreatedDepositDto {
+  id: number;
+  amount: number;
+  method: DepositMethod;
+  details: string;
+  paymentUrl: string;
 }

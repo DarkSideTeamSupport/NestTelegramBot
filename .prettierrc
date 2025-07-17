@@ -11,7 +11,9 @@
     "^@order/(.*)$",
     "^@coupon/(.*)$",
     "^@deposit/(.*)$",
+    "^@payment/(.*)$",
     "^@bot/(.*)$",
+    "^@lib/(.*)$",
     "^[./]"
   ],
   "importOrderSeparation": true,

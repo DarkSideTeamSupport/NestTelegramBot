@@ -36,6 +36,33 @@ export const ORDER_CREATED_MESSAGE = (
   `;
 };
 
+export const DEPOSIT_MESSAGE = dedent`
+  Выберите сумму для пополнения:
+  Или введите сумму вручную:
+`;
+
+export const DEPOSIT_CUSTOM_MESSAGE = 'Введите сумму для пополнения:';
+export const DEPOSIT_SELECT_METHOD_MESSAGE = 'Выберите метод пополнения:';
+
+export const DEPOSIT_NOT_FOUND_MESSAGE = 'Пополнение не найдено!';
+export const DEPOSIT_ALREADY_CONFIRMED_MESSAGE = 'Пополнение уже подтверждено!';
+
+export const DEPOSIT_CHECK_MESSAGE = (depositId: number, service: string, amount: number) => {
+  return dedent`
+  💰 Пополнение успешно создано!
+  🔢 ID: ${depositId}
+  💰 Сумма: ${amount} ₽
+  📝 Сервис: ${service.toUpperCase()}
+  `;
+};
+
+export const DEPOSIT_SUCCESS_MESSAGE = (amount: number) => {
+  return dedent`
+  💰 Пополнение успешно подтверждено!
+  💰 Сумма: ${amount} ₽
+  `;
+};
+
 export const COUPON_CODE_INPUT_MESSAGE = 'Введите код купона:';
 export const COUPON_NOT_FOUND_MESSAGE = 'Купон не найден!';
 export const COUPON_ALREADY_USED_MESSAGE = 'Купон уже использован!';

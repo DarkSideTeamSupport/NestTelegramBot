@@ -17,6 +17,8 @@ import { DepositModule } from '@deposit/deposit.module';
 
 import { BotModule } from '@bot/bot.module';
 
+import { PaymentModule } from './payment/payment.module';
+
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -54,6 +56,7 @@ import { BotModule } from '@bot/bot.module';
     OrderModule,
     CouponModule,
     DepositModule,
+    PaymentModule,
     BotModule,
   ],
 })

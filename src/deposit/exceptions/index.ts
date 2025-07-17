@@ -11,3 +11,9 @@ export class AlreadyConfirmedException extends HttpException {
     super('Deposit already confirmed', HttpStatus.BAD_REQUEST);
   }
 }
+
+export class NotPaidException extends HttpException {
+  constructor() {
+    super('Deposit not paid', HttpStatus.BAD_REQUEST);
+  }
+}

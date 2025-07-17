@@ -42,10 +42,12 @@ export const PROFILE_MENU = Markup.inlineKeyboard([
 ]);
 
 export const BUY_CATEGORY_SELECT_MENU = (categories: { name: string; id: number }[]) => {
+  const categoryButtons = categories.map((category) => [
+    Markup.button.callback(category.name, `${SELECT_BUY_CATEGORY_ACTION} ${category.id}`),
+  ]);
+
   return Markup.inlineKeyboard([
-    ...categories.map((category) => [
-      Markup.button.callback(category.name, `${SELECT_BUY_CATEGORY_ACTION} ${category.id}`),
-    ]),
+    ...categoryButtons,
     [Markup.button.callback('⬅️ Назад', MAIN_MENU_ACTION)],
   ]);
 };
@@ -54,13 +56,14 @@ export const BUY_SUBCATEGORY_SELECT_MENU = (
   subcategories: { name: string; id: number }[],
   page: number,
 ) => {
+  const subcategoryButtons = subcategories.map((subcategory) => [
+    Markup.button.callback(
+      subcategory.name,
+      `${SELECT_BUY_SUBCATEGORY_ACTION} ${subcategory.id} ${page}`,
+    ),
+  ]);
   return Markup.inlineKeyboard([
-    ...subcategories.map((subcategory) => [
-      Markup.button.callback(
-        subcategory.name,
-        `${SELECT_BUY_SUBCATEGORY_ACTION} ${subcategory.id} ${page}`,
-      ),
-    ]),
+    ...subcategoryButtons,
     [Markup.button.callback('⬅️ Назад', BUY_ACTION)],
   ]);
 };
@@ -72,10 +75,12 @@ export const BUY_PRODUCT_SELECT_MENU = (
   page: number,
   hasMore: boolean,
 ) => {
+  const productsButtons = products.map((product) => [
+    Markup.button.callback(product.name, `${SELECT_BUY_PRODUCT_ACTION} ${product.id}`),
+  ]);
+
   return Markup.inlineKeyboard([
-    ...products.map((product) => [
-      Markup.button.callback(product.name, `${SELECT_BUY_PRODUCT_ACTION} ${product.id}`),
-    ]),
+    ...productsButtons,
     [
       ...(page > 1
         ? [
@@ -115,13 +120,15 @@ export const ORDER_HISTORY_MENU = (
   page: number,
   hasMore: boolean,
 ) => {
+  const ordersButtons = orders.map((order) => [
+    Markup.button.callback(
+      `${order.productName} - ${order.total} ₽`,
+      `${VIEW_ORDER_ACTION} ${order.id}`,
+    ),
+  ]);
+
   return Markup.inlineKeyboard([
-    ...orders.map((order) => [
-      Markup.button.callback(
-        `${order.productName} - ${order.total} ₽`,
-        `${VIEW_ORDER_ACTION} ${order.id}`,
-      ),
-    ]),
+    ...ordersButtons,
     [
       ...(page > 1
         ? [Markup.button.callback('⏪ Назад', `${ORDER_HISTORY_ACTION} ${page - 1}`)]

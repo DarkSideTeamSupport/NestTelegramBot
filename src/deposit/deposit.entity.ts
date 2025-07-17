@@ -11,7 +11,6 @@ import { UserEntity } from '@user/user.entity';
 
 export enum DepositMethod {
   LOLZ = 'lolz',
-  COUPON = 'coupon',
   CRYPTOBOT = 'cryptobot',
 }
 
@@ -37,7 +36,7 @@ export class DepositEntity {
   method: DepositMethod;
 
   @Column({ nullable: true })
-  details?: string;
+  details: string;
 
   @Column({ default: false })
   isConfirmed: boolean;

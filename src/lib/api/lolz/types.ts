@@ -1,0 +1,32 @@
+export interface Invoice {
+  invoice_id: number;
+  hash: string;
+  currency_type: string;
+  asset: string;
+  fiat: string;
+  amount: string;
+  paid_asset: string;
+  paid_amount: string;
+  paid_fiat_rate: string;
+  accepted_assets: string[];
+  fee_asset: string;
+  fee_amount: number;
+  fee: string;
+  bot_invoice_url: string;
+  url: string;
+  description: string;
+  status: string;
+  created_at: string;
+  paid_usd_rate: string;
+  usd_rate: string;
+  allow_comments: boolean;
+  allow_anonymous: boolean;
+  expiration_date: string;
+  paid_at: string;
+  paid_anonymously: boolean;
+  comment: string;
+  hidden_message: string;
+  payload: string;
+  paid_btn_name: string;
+  paid_btn_url: string;
+}

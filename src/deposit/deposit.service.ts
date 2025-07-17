@@ -2,12 +2,15 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { Repository } from 'typeorm';
+import { Transactional } from 'typeorm-transactional';
 
 import { UserService } from '@user/user.service';
 
+import { PaymentService } from '@payment/payment.service';
+
 import { DepositEntity } from './deposit.entity';
-import { CreateDepositDto } from './dto';
-import { AlreadyConfirmedException, NotFoundException } from './exceptions';
+import { CreateDepositDto, CreatedDepositDto } from './dto';
+import { AlreadyConfirmedException, NotFoundException, NotPaidException } from './exceptions';
 
 @Injectable()
 export class DepositService {
@@ -15,6 +18,7 @@ export class DepositService {
     @InjectRepository(DepositEntity)
     private readonly depositRepository: Repository<DepositEntity>,
     private readonly userService: UserService,
+    private readonly paymentService: PaymentService,
   ) {}
 
   /**
@@ -22,17 +26,29 @@ export class DepositService {
    * @param createDepositDto - Data transfer object containing deposit information
    * @returns Promise resolving to the created deposit entity
    */
-  async createDeposit(createDepositDto: CreateDepositDto): Promise<DepositEntity> {
-    const { userId, amount, method, details } = createDepositDto;
+  async createDeposit(createDepositDto: CreateDepositDto): Promise<CreatedDepositDto> {
+    const { userId, amount, method } = createDepositDto;
 
     const deposit = this.depositRepository.create({
       userId,
       amount,
       method,
-      details,
     });
 
-    return await this.depositRepository.save(deposit, { reload: false });
+    const newDeposit = await this.depositRepository.save(deposit);
+    const paymentDetails = await this.paymentService.createPayment({
+      amount,
+      method,
+      depositId: newDeposit.id,
+    });
+
+    newDeposit.details = paymentDetails.paymentId;
+    await this.depositRepository.save(newDeposit);
+
+    return {
+      ...newDeposit,
+      paymentUrl: paymentDetails.paymentUrl,
+    };
   }
 
   /**
@@ -59,12 +75,24 @@ export class DepositService {
    * @returns Promise resolving to the updated deposit entity
    * @throws {NotFoundException} When no deposit is found with the specified ID
    * @throws {AlreadyConfirmedException} When the deposit has already been confirmed
+   * @throws {NotPaidException} When the deposit is not paid
    */
+  @Transactional()
   async confirmDeposit(depositId: number): Promise<DepositEntity> {
     const deposit = await this.getDepositById(depositId);
 
     if (deposit.isConfirmed) {
       throw new AlreadyConfirmedException();
+    }
+
+    const isPaid = await this.paymentService.checkPayment({
+      depositId,
+      paymentId: deposit.details,
+      method: deposit.method,
+    });
+
+    if (!isPaid) {
+      throw new NotPaidException();
     }
 
     const confirmedAt = new Date();
@@ -75,7 +103,6 @@ export class DepositService {
     });
 
     await this.userService.updateBalance({ chatId: deposit.userId, amount: deposit.amount });
-
     return { ...deposit, isConfirmed: true, confirmedAt };
   }
 }
