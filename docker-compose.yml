@@ -1,0 +1,51 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: nestbot-postgres
+    environment:
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      POSTGRES_DB: ${DB_NAME:-nestbot}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - nestbot-network
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nestbot-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USERNAME: ${DB_USERNAME:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      DB_NAME: ${DB_NAME:-nestbot}
+      BOT_TOKEN: ${BOT_TOKEN}
+      BOT_ADMIN_KEY: ${BOT_ADMIN_KEY}
+      LOLZ_PAY_TOKEN: ${LOLZ_PAY_TOKEN:-}
+      LOLZ_MERCHANT_ID: ${LOLZ_MERCHANT_ID:-}
+      CRYPTO_PAY_TOKEN: ${CRYPTO_PAY_TOKEN:-}
+      CRYPTO_PAY_NETWORK: ${CRYPTO_PAY_NETWORK:-testnet}
+    restart: unless-stopped
+    networks:
+      - nestbot-network
+
+volumes:
+  postgres_data:
+
+networks:
+  nestbot-network:
+    driver: bridge
+
